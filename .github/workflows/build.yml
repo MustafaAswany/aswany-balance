@@ -118,8 +118,9 @@ jobs:
         with:
           name: phone
           path: shots
+      # Run by hand to get the screenshots and the unsigned APK through git (branch test-output).
       - name: Publish the pictures to a scratch branch
-        if: always()
+        if: always() && github.event_name == 'workflow_dispatch'
         run: |
           mkdir -p "$RUNNER_TEMP/o" && cp -r shots aligned.apk "$RUNNER_TEMP/o/"
           cd "$RUNNER_TEMP/o" && git init -q -b test-output && git add -A
