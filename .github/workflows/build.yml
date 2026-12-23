@@ -118,3 +118,10 @@ jobs:
         with:
           name: phone
           path: shots
+      - name: Publish the pictures to a scratch branch
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/o" && cp -r shots aligned.apk "$RUNNER_TEMP/o/"
+          cd "$RUNNER_TEMP/o" && git init -q -b test-output && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "test output"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" test-output

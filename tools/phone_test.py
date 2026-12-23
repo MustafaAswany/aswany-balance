@@ -73,6 +73,11 @@ tilt(0.196, 0.0, 9.81); time.sleep(5); shot("08_goal_reached")
 
 adb("shell", "am", "force-stop", PKG)
 tilt(-0.12, 0.10, 9.80); open_("assistant", 6); shot("10_assistant")
+for n in nodes():
+    if n.get("text") == "غسالة":
+        y = int(re.findall(r"\d+", n.get("bounds"))[1]) + 30
+        for _ in range(3): adb("shell", "input", "swipe", "200", str(y), "950", str(y), "250")
+        time.sleep(1); break
 tap("رف أو برواز"); tilt(9.80, 0.16, 0.1); time.sleep(5); shot("11_shelf")
 tilt(0.25, 9.78, 0.4); open_("camera", 7); shot("12_camera")
 tap("صوّر"); time.sleep(5); shot("13_camera_shot")
