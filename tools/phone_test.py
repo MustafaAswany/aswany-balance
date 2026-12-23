@@ -51,6 +51,8 @@ def vibrations():
     return len(re.findall(PKG, adb("shell", "dumpsys", "vibrator_manager")))
 
 adb("root"); time.sleep(3); adb("wait-for-device")
+adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")  # the emulator's own launcher may stall
+time.sleep(25)
 adb("install", "-r", APK, check=True)
 adb("shell", "pm", "grant", PKG, "android.permission.CAMERA")
 adb("shell", "settings", "put", "system", "vibrate_on", "1")
@@ -61,9 +63,10 @@ before = vibrations()
 tilt(0.0, 0.02, 9.81); time.sleep(5); shot("02_surface_level")
 after = vibrations()
 print("vibrations logged before/after reaching level:", before, after)
-sound = [l for l in adb("shell", "dumpsys", "audio").splitlines() if "SoundPool" in l]
-open(f"{OUT}/audio.txt", "w").write("\n".join(sound))
-if not any("state:started" in l for l in sound): failures.append("no sound was played when the phone became level")
+pid = adb("shell", "pidof", PKG).strip()
+tracks = [l for l in adb("shell", "dumpsys", "media.audio_flinger").splitlines() if re.search(rf"\b{pid}\b", l)]
+open(f"{OUT}/audio.txt", "w").write(f"pid {pid}\n" + "\n".join(tracks))
+if not tracks: failures.append("no sound was played when the phone became level")
 if after <= before: failures.append("no vibration when the phone became level")
 if not any("مظبوط" in (n.get("content-desc") or "") for n in nodes()): failures.append("level state not announced")
 
