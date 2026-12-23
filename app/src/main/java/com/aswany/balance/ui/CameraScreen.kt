@@ -63,15 +63,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -226,8 +229,7 @@ private fun Finder(engine: LevelEngine, feedback: Feedback, shutter: MutableShut
                 val n = max(1e-3f, hypot(r.tx, r.ty))
                 val far = LevelMath.travel(r.incline) * d
                 cross(c + Offset(r.tx / n * far, -r.ty / n * far), line)
-                val (v, u) = inUnit(engine.number)
-                bigNumber(tm, v, u, 40.dp.toPx(), c + Offset(0f, 100.dp.toPx()), if (good) p.vial else Color.White)
+                plate(tm, p, engine.number, c + Offset(0f, 104.dp.toPx()), good)
             } else {
                 rotate(r.quadrant * 90f, c) {
                     rotate(r.edge, c) {
@@ -245,8 +247,7 @@ private fun Finder(engine: LevelEngine, feedback: Feedback, shutter: MutableShut
                         Color.White, c + Offset(s * gap, 0f), c + Offset(s * (gap + arm), 0f), 3.dp.toPx(), StrokeCap.Round,
                     )
                     drawCircle(Color.White, gap, c, style = Stroke(1.6.dp.toPx()))
-                    val (v, u) = inUnit(engine.number)
-                    bigNumber(tm, v, u, 38.dp.toPx(), c + Offset(0f, 78.dp.toPx()), if (good) p.vial else Color.White)
+                    plate(tm, p, engine.number, c + Offset(0f, 82.dp.toPx()), good)
                 }
             }
         }
@@ -279,6 +280,14 @@ private fun Finder(engine: LevelEngine, feedback: Feedback, shutter: MutableShut
             ) { Icon(Icons.Rounded.PhotoCamera, t("صوّر", "Take photo"), Modifier.rotate(side * 90f), tint = Color.Black) }
         }
     }
+}
+
+/** The angle on its own dark plate, so it reads over any scene. */
+private fun DrawScope.plate(tm: TextMeasurer, p: Palette, angle: Float, c: Offset, good: Boolean) {
+    val s = Size((if (Prefs.unit == 2) 168 else 124).dp.toPx(), 52.dp.toPx())
+    drawRoundRect(if (good) p.vial else Color(0xD9131110), c - Offset(s.width / 2, s.height / 2), s, CornerRadius(s.height / 2))
+    val (v, u) = inUnit(angle)
+    bigNumber(tm, v, u, 31.dp.toPx(), c, if (good) p.ink else Color.White)
 }
 
 @Composable

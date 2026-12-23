@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -163,6 +164,7 @@ fun MapScreen(engine: LevelEngine, feedback: Feedback, onBack: () -> Unit) {
                             else t("المية هتمشي ناحية ${place(lo)}.", "Water will run to the ${place(lo)}."),
                             color = p.mute,
                         )
+                        Spacer(Modifier.height(4.dp))
                         Text(t("كل لون فرقه ", "Each colour band is ") + mm(bandMm) + ".", style = MaterialTheme.typography.bodyMedium, color = p.mute)
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -192,8 +194,8 @@ private fun place(s: SurfaceMap.Spot): String {
 
 /** Colour bands like a relief map, with a thin line where one band meets the next. */
 private fun paint(m: SurfaceMap): Pair<ImageBitmap, Float> {
-    val w = 240
-    val h = (240 * m.depthMm / m.widthMm).toInt().coerceIn(100, 420)
+    val w = 640
+    val h = (w * m.depthMm / m.widthMm).toInt().coerceIn(260, 1060)
     val z = FloatArray(w * h)
     for (y in 0 until h) for (x in 0 until w) z[y * w + x] = m.height((x + 0.5f) / w, 1f - (y + 0.5f) / h)
     val lo = z.min()
@@ -227,7 +229,7 @@ private fun ratio() = (Prefs.mapWidth / Prefs.mapDepth.toFloat()).coerceIn(0.6f,
 private fun GridPicture(cols: Int, rows: Int, done: Set<Int>, current: Int, progress: Float, step: Int) {
     val p = LocalPalette.current
     val tm = rememberTextMeasurer(16)
-    Canvas(Modifier.fillMaxWidth().height(340.dp)) {
+    Canvas(Modifier.fillMaxWidth().aspectRatio(ratio().coerceAtLeast(1f))) {
         val f = frame(size, ratio())
         drawRoundRect(p.card, f.topLeft, f.size, CornerRadius(18.dp.toPx()))
         drawRoundRect(p.line, f.topLeft, f.size, CornerRadius(18.dp.toPx()), style = Stroke(1.5.dp.toPx()))
@@ -261,7 +263,7 @@ private fun GridPicture(cols: Int, rows: Int, done: Set<Int>, current: Int, prog
 private fun HeatPicture(m: SurfaceMap, picture: ImageBitmap?, lo: SurfaceMap.Spot, hi: SurfaceMap.Spot) {
     val p = LocalPalette.current
     val tm = rememberTextMeasurer(16)
-    Canvas(Modifier.fillMaxWidth().height(340.dp)) {
+    Canvas(Modifier.fillMaxWidth().aspectRatio(ratio().coerceAtLeast(1f))) {
         val f = frame(size, ratio())
         val round = CornerRadius(18.dp.toPx())
         val shape = Path().apply { addRoundRect(RoundRect(f, round)) }

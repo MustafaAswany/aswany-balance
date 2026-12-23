@@ -49,18 +49,18 @@ fun DrawScope.bigNumber(tm: TextMeasurer, value: String, unit: String, px: Float
         ),
         softWrap = false, maxLines = 1,
     )
-    val short = unit.length == 1
+    val short = unit.length == 1 // °, % hang outside; words count towards the centring
     val u = tm.measure(
         unit,
         TextStyle(fontFamily = Alexandria, fontWeight = FontWeight.SemiBold, fontSize = (px * if (short) 0.62f else 0.28f).toSp()),
         softWrap = false, maxLines = 1,
     )
-    val left = center.x - v.size.width / 2f - if (short) 0f else u.size.width * 0.4f
+    val left = center.x - v.size.width / 2f - if (short) 0f else (u.size.width + px * 0.1f) / 2f
     val top = center.y - v.size.height / 2f
     drawText(v, color, Offset(left, top))
     // A degree sign sits level with the tops of the digits; other units share their baseline.
     val rise = if (unit == "°") px * 0.74f - px * 0.62f * 0.74f else 0f
-    drawText(u, color, Offset(left + v.size.width + px * 0.06f, top + v.firstBaseline - u.firstBaseline - rise))
+    drawText(u, color, Offset(left + v.size.width + px * if (short) 0.06f else 0.1f, top + v.firstBaseline - u.firstBaseline - rise))
 }
 
 /** Bullseye vial for a phone lying on a surface. */
@@ -112,12 +112,8 @@ fun DrawScope.bullseye(p: Palette, r: Reading, target: Float, c: Offset, radius:
     for (deg in intArrayOf(2, 5, 10)) {
         drawCircle(ink.copy(alpha = 0.22f), LevelMath.travel(deg.toFloat()) * reach + bubble * 0.2f, c, style = Stroke(hair))
     }
-    drawCircle(ink.copy(alpha = if (target > 0f) 0.3f else 0.92f), bubble * 1.2f, c, style = Stroke(3.dp.toPx()))
-    if (target > 0f) {
-        val at = LevelMath.travel(target) * reach
-        drawCircle(p.brand.copy(alpha = 0.28f), at, c, style = Stroke(bubble * 0.9f))
-        drawCircle(p.brandLo, at, c, style = Stroke(3.dp.toPx()))
-    }
+    if (target > 0f) drawCircle(p.brandLo, LevelMath.travel(target) * reach, c, style = Stroke(3.4.dp.toPx()))
+    else drawCircle(ink.copy(alpha = 0.92f), bubble * 1.2f, c, style = Stroke(3.dp.toPx()))
 
     val size = hypot(r.tx, r.ty)
     val far = LevelMath.travel(r.incline) * reach
@@ -134,6 +130,8 @@ fun DrawScope.bullseye(p: Palette, r: Reading, target: Float, c: Offset, radius:
         Color.White.copy(alpha = 0.95f),
         at + Offset(-bubble * 0.62f, -bubble * 0.66f), Size(bubble * 0.5f, bubble * 0.3f),
     )
+    // With a goal angle, the dot in the bubble has to land on the red ring.
+    if (target > 0f) drawCircle(p.brandLo, bubble * 0.17f, at)
 
     // Light on the glass.
     val g = radius * 0.88f
@@ -149,7 +147,7 @@ fun DrawScope.bullseye(p: Palette, r: Reading, target: Float, c: Offset, radius:
 
 /** Box-beam level for a phone standing on its side. Everything is drawn around [c], already upright. */
 fun DrawScope.beam(tm: TextMeasurer, p: Palette, r: Reading, target: Float, c: Offset, w: Float, h: Float, pxPerMm: Float, horizon: Color) {
-    val reachOut = w * 0.62f
+    val reachOut = w * 0.56f
     rotate(r.edge, c) {
         drawLine(
             horizon, c - Offset(reachOut, 0f), c + Offset(reachOut, 0f), 2.dp.toPx(),

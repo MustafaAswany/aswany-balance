@@ -37,7 +37,6 @@ import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material.icons.rounded.Terrain
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -400,7 +399,7 @@ fun RulerScreen(onBack: () -> Unit) {
                 t("حرّك لحد ما الرسمة تبقى قد الكارت بالظبط.", "Slide until the drawing is exactly the size of the card."),
                 style = MaterialTheme.typography.bodyMedium, color = p.mute, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
             )
-            Slider(Prefs.rulerScale, { Prefs.rulerScale = it }, valueRange = 0.8f..1.25f)
+            Slide(Prefs.rulerScale, { Prefs.rulerScale = it }, 0.8f..1.25f)
             BigButton(t("تمام، اتظبطت", "Done"), Modifier.fillMaxWidth()) { card = false }
         }
     }

@@ -40,7 +40,7 @@ class LevelEngine(ctx: Context) : SensorEventListener {
     val hasSensor get() = accel != null
     val hasGyro get() = gyro != null
 
-    private val fusion = Fusion()
+    private var fusion = Fusion()
     private val steadiness = Steadiness()
 
     var live by mutableStateOf(Reading()); private set
@@ -91,6 +91,7 @@ class LevelEngine(ctx: Context) : SensorEventListener {
     private var inSince = 0L
     private var mutedUntil = 0L
     private var numberAt = 0L
+    private var settledAt = 0L
     private var smooth = 0f
     private var smoothX = 0f
     private var smoothY = 0f
@@ -100,6 +101,8 @@ class LevelEngine(ctx: Context) : SensorEventListener {
     private var armed = false
 
     fun start() {
+        fusion = Fusion() // the phone may have been turned any way while the app was away
+        movedAt = SystemClock.elapsedRealtime()
         accel?.let { sm.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME) }
         gyro?.let { sm.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME) }
     }
@@ -209,10 +212,14 @@ class LevelEngine(ctx: Context) : SensorEventListener {
         smoothLean = ease(smoothLean, r.lean)
         if (now - numberAt < 90) return
         numberAt = now
-        if (abs(smooth - number) > 0.06f) number = smooth
-        if (abs(smoothX - numberX) > 0.06f) numberX = smoothX
-        if (abs(smoothY - numberY) > 0.06f) numberY = smoothY
-        if (abs(smoothLean - numberLean) > 0.06f) numberLean = smoothLean
+        // At rest, settle on the exact value now and then; in between, ignore the last digit's flicker.
+        val settle = steady && now - settledAt > 700
+        if (settle) settledAt = now
+        val slack = if (settle) 0f else 0.06f
+        if (abs(smooth - number) > slack) number = smooth
+        if (abs(smoothX - numberX) > slack) numberX = smoothX
+        if (abs(smoothY - numberY) > slack) numberY = smoothY
+        if (abs(smoothLean - numberLean) > slack) numberLean = smoothLean
     }
 
     fun toggleHold() {

@@ -5,6 +5,7 @@ import android.media.AudioAttributes
 import android.media.SoundPool
 import android.os.Build
 import android.os.SystemClock
+import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -98,7 +99,9 @@ class Feedback(private val ctx: Context, private val engine: LevelEngine) {
         val times = LongArray(pattern.size) { if (it % 2 == 1) (pattern[it] * stretch).toLong().coerceAtLeast(8) else pattern[it] }
         val effect = VibrationEffect.createWaveform(times, IntArray(times.size) { if (it % 2 == 1) amp else 0 }, -1)
         engine.ignoreFor(times.sum() + 120)
-        vibrator.vibrate(effect)
+        // Marked as an alarm so it still works when the phone's touch feedback is switched off.
+        if (Build.VERSION.SDK_INT >= 33) vibrator.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM))
+        else @Suppress("DEPRECATION") vibrator.vibrate(effect, AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build())
     }
 
     /** Runs while the app is in front. */

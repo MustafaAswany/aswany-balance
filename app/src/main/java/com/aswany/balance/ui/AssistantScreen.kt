@@ -240,14 +240,17 @@ fun AssistantScreen(engine: LevelEngine, feedback: Feedback) {
 private fun LegsPicture(engine: LevelEngine, raise: FloatArray, ratio: Float, done: Boolean) {
     val p = LocalPalette.current
     val tm = rememberTextMeasurer(24)
-    Canvas(Modifier.fillMaxWidth().height(300.dp).padding(horizontal = 20.dp)) {
-        val wall = 16.dp.toPx()
+    Canvas(Modifier.fillMaxWidth().height(310.dp).padding(horizontal = 20.dp)) {
+        val wall = 26.dp.toPx()
         drawRect(p.raised, size = Size(size.width, wall))
         var x = -wall
         while (x < size.width) {
             drawLine(p.line, Offset(max(0f, x), if (x < 0) wall + x else wall), Offset(min(size.width, x + wall), if (x + wall > size.width) x + wall - size.width else 0f), 1.5.dp.toPx())
             x += 9.dp.toPx()
         }
+        val sign = Size(74.dp.toPx(), wall)
+        drawRect(p.raised, Offset(size.width / 2 - sign.width / 2, 0f), sign)
+        label(tm, t("الحيطة", "Wall"), 13.dp.toPx(), Offset(size.width / 2, wall / 2), p.mute)
         val foot = 36.dp.toPx()
         val roomW = size.width - foot * 2
         val roomH = size.height - wall - foot * 2 - 8.dp.toPx()
@@ -286,7 +289,7 @@ private fun LegsPicture(engine: LevelEngine, raise: FloatArray, ratio: Float, do
             if (idle) label(tm, if (done) "✓" else t("سيبها", "Leave"), (if (done) 24 else 12).dp.toPx(), o, ink)
             else {
                 val far10 = raise[i] >= 99.5f
-                label(tm, "+" + fixed(if (far10) raise[i] / 10 else raise[i], if (raise[i] >= 9.95f && !far10) 0 else 1), 18.dp.toPx(), o - Offset(0f, 7.dp.toPx()), ink, FontWeight.ExtraBold)
+                label(tm, ltr("+" + fixed(if (far10) raise[i] / 10 else raise[i], if (raise[i] >= 9.95f && !far10) 0 else 1)), 18.dp.toPx(), o - Offset(0f, 7.dp.toPx()), ink, FontWeight.ExtraBold)
                 label(tm, if (far10) t("سم", "cm") else t("مم", "mm"), 11.dp.toPx(), o + Offset(0f, 13.dp.toPx()), ink, FontWeight.Normal)
             }
         }

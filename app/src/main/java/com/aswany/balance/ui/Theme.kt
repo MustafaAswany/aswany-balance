@@ -28,6 +28,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.Typography
@@ -246,6 +248,15 @@ fun Chip(text: String, on: Boolean, modifier: Modifier = Modifier, icon: ImageVe
             Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 1)
         }
     }
+}
+
+@Composable
+fun Slide(value: Float, onChange: (Float) -> Unit, range: ClosedFloatingPointRange<Float>, modifier: Modifier = Modifier, onDone: (() -> Unit)? = null) {
+    val p = LocalPalette.current
+    Slider(
+        value, onChange, modifier, valueRange = range, onValueChangeFinished = onDone,
+        colors = SliderDefaults.colors(thumbColor = p.brandHi, activeTrackColor = p.brand, inactiveTrackColor = p.line),
+    )
 }
 
 /** A few choices side by side, equal widths. */

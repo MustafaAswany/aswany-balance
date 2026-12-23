@@ -23,7 +23,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.GpsFixed
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -134,6 +133,7 @@ fun SettingsScreen(feedback: Feedback, onBack: () -> Unit, onCalibrate: () -> Un
                         Text(t("معايرة", "Calibrate"))
                         Text(
                             if (Prefs.calibratedAt == 0L) t("لسه ما اتعملتش", "Not done yet") else t("اتعملت، وتقدر تعيدها", "Done. You can repeat it"),
+                            Modifier.padding(top = 3.dp),
                             style = MaterialTheme.typography.bodyMedium, color = p.mute,
                         )
                     }
@@ -209,7 +209,7 @@ private fun Line(title: String, about: String?, on: Boolean, onChange: (Boolean)
     ) {
         Column(Modifier.weight(1f)) {
             Text(title)
-            if (about != null) Text(about, style = MaterialTheme.typography.bodyMedium, color = p.mute)
+            if (about != null) Text(about, Modifier.padding(top = 3.dp), style = MaterialTheme.typography.bodyMedium, color = p.mute)
         }
         Spacer(Modifier.width(12.dp))
         Switch(
@@ -227,6 +227,6 @@ private fun SliderLine(title: String, value: Float, onChange: (Float) -> Unit, o
     Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(title)
         Spacer(Modifier.width(14.dp))
-        Slider(value, onChange, Modifier.weight(1f), onValueChangeFinished = onDone)
+        Slide(value, onChange, 0f..1f, Modifier.weight(1f), onDone)
     }
 }

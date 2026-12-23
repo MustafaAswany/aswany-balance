@@ -44,7 +44,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -58,6 +57,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -228,7 +228,7 @@ private fun Vials(engine: LevelEngine, asFlat: Float, turn: Float, ink: Color, s
                 Offset(size.width / 2, size.height * 0.94f), soft, FontWeight.Normal, size.width * 0.92f,
             )
         }
-        if (asFlat < 0.99f) Canvas(Modifier.fillMaxSize().graphicsLayer {
+        if (asFlat < 0.99f) Canvas(Modifier.fillMaxSize().clipToBounds().graphicsLayer {
             alpha = 1f - asFlat; scaleX = mix(1f, 0.86f, asFlat); scaleY = scaleX
         }) {
             val r = engine.shown
@@ -238,7 +238,7 @@ private fun Vials(engine: LevelEngine, asFlat: Float, turn: Float, ink: Color, s
             val aw = mix(size.width, size.height, across)
             val ah = mix(size.height, size.width, across)
             rotate(turn, c) {
-                val w = min(aw * 0.94f, 600.dp.toPx())
+                val w = min(aw * 0.87f, 600.dp.toPx())
                 val h = min(ah * 0.29f, 132.dp.toPx())
                 beam(tm, p, r, engine.target, c, w, h, pxPerMm, soft.copy(alpha = 0.7f))
                 val (v, u) = inUnit(if (held) abs(r.edge) else engine.number)
@@ -303,6 +303,7 @@ private fun TargetSheet(engine: LevelEngine, onClose: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onClose, containerColor = p.card, contentColor = p.text) {
         Column(Modifier.padding(horizontal = 20.dp).navigationBarsPadding()) {
             Text(t("عايز توصل لميل كام؟", "Which slope are you after?"), style = MaterialTheme.typography.titleLarge)
+            Spacer(Modifier.height(6.dp))
             Text(
                 t("الصوت والاهتزاز هيشتغلوا لما توصل للميل ده بدل الصفر.", "Sound and vibration will fire at this slope instead of zero."),
                 style = MaterialTheme.typography.bodyMedium, color = p.mute,
@@ -318,7 +319,7 @@ private fun TargetSheet(engine: LevelEngine, onClose: () -> Unit) {
                 ltr(fixed(engine.target) + "°  =  " + fixed(LevelMath.percent(engine.target)) + "%"),
                 Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
             )
-            Slider(engine.target, { engine.target = (it * 2).toInt() / 2f }, valueRange = 0f..45f)
+            Slide(engine.target, { engine.target = (it * 2).toInt() / 2f }, 0f..45f)
             Spacer(Modifier.height(8.dp))
             BigButton(t("تمام", "Done"), Modifier.fillMaxWidth(), onClick = onClose)
             Spacer(Modifier.height(20.dp))
