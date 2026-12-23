@@ -1,0 +1,17 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="camera" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/short_camera">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.aswany.balance" android:targetClass="com.aswany.balance.MainActivity">
+            <extra android:name="open" android:value="camera" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="assistant" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/short_assistant">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.aswany.balance" android:targetClass="com.aswany.balance.MainActivity">
+            <extra android:name="open" android:value="assistant" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="map" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/short_map">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.aswany.balance" android:targetClass="com.aswany.balance.MainActivity">
+            <extra android:name="open" android:value="map" />
+        </intent>
+    </shortcut>
+</shortcuts>

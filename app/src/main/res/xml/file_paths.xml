@@ -1,0 +1,4 @@
+<paths>
+    <cache-path name="update" path="update/" />
+    <external-files-path name="photos" path="photos/" />
+</paths>
